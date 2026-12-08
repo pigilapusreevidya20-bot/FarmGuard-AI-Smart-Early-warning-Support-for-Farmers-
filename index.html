@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarmerCare – Your Investment, Their Harvest</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#2eb85c;--dark:#1f6b3a;--orange:#f39c12;--bg:#f3f8f4;--card:#fff;--text:#1d2b22;--muted:#6b7b71;--line:#dfe8e2;--danger:#d64545}
+@media (prefers-color-scheme:dark){:root{--bg:#101a14;--card:#18261d;--text:#e8f2ea;--muted:#93a69a;--line:#274132}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,"Noto Sans Telugu",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.logo{font-weight:700;font-size:1.6rem;line-height:1;letter-spacing:-.5px}
+.logo b{color:var(--green)}.logo i{color:var(--orange);font-style:normal}
+.hidden{display:none!important}
+
+/* auth */
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#e6f6ea,#8fd8a5)}
+.auth-card{background:var(--card);width:100%;max-width:400px;border-radius:20px;padding:28px;box-shadow:0 10px 40px #0002}
+.auth-card .logo{text-align:center;font-size:2rem;margin-bottom:4px}
+.tag{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:20px}
+label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green);border-color:var(--green)}
+.btn{background:var(--green);color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:600;cursor:pointer;width:100%;margin-top:16px}
+.btn:hover{background:var(--dark)}
+.btn.alt{background:transparent;color:var(--dark);border:1.5px solid var(--green)}
+.btn.small{width:auto;margin:0;padding:8px 14px}
+.switch{text-align:center;font-size:.85rem;margin-top:14px;color:var(--muted)}
+.switch a{color:var(--green);font-weight:600;cursor:pointer}
+.err{color:var(--danger);font-size:.82rem;margin-top:8px;min-height:1em}
+
+/* app shell */
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+aside .logo{padding:0 10px 18px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:none;border:0;cursor:pointer;text-align:left;color:var(--muted);font-weight:500}
+.nav:hover{background:var(--bg)}
+.nav.on{background:var(--green);color:#fff}
+.nav .ic{font-size:1.15rem;width:1.5rem;text-align:center}
+.spacer{flex:1}
+main{padding:26px;max-width:1000px;width:100%}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+header.top h1{font-size:1.6rem}
+header.top p{color:var(--muted);font-size:.9rem}
+.chip{background:var(--card);border:1px solid var(--line);padding:7px 14px;border-radius:99px;font-size:.85rem}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:1.05rem;margin-bottom:12px}
+.stat{text-align:center}
+.stat .e{font-size:1.6rem}.stat .v{font-size:1.6rem;font-weight:700}.stat .l{color:var(--muted);font-size:.8rem}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}
+.bar div{height:100%;background:var(--green);border-radius:9px}
+.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:.9rem}
+.list{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.row small{color:var(--muted);display:block}
+.x{background:none;border:0;color:var(--danger);cursor:pointer;font-size:1.1rem}
+.alert{border-left:5px solid var(--orange);background:#fff6e5;color:#5a3d00;padding:12px 14px;border-radius:10px;font-size:.9rem}
+.alert.bad{border-color:var(--danger);background:#fdeaea;color:#6b1d1d}
+.alert.ok{border-color:var(--green);background:#e8f8ed;color:#1b4d2c}
+
+/* crops */
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.crop{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 6px 10px;text-align:center;cursor:pointer;font-size:.85rem}
+.crop span{display:block;font-size:2.2rem;margin-bottom:4px}
+.crop.sel{border-color:var(--green);background:#e8f8ed;color:#1b4d2c}
+.crop.sel::after{content:"✓";position:absolute;top:-8px;right:-8px;background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;font-size:.8rem;display:grid;place-items:center}
+
+/* camera */
+.cam{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.cam video,.cam canvas,.cam img{width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:18%;border:3px solid var(--orange);border-radius:14px;pointer-events:none}
+.cam .ph{color:#aab;position:absolute;text-align:center;padding:20px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btns .btn{flex:1;min-width:120px;margin:0}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.photos figure{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.photos figcaption{font-size:.72rem;padding:4px 6px;color:var(--muted)}
+.photos .x{position:absolute;top:4px;right:4px;background:#fffc;border-radius:50%;width:24px;height:24px}
+
+#langBtn{position:fixed;top:10px;right:10px;z-index:30;cursor:pointer;font-weight:600;background:var(--green);color:#fff;border-color:var(--green)}
+header.top{padding-right:90px}
+.switch a{display:inline-block;padding:8px 6px;text-decoration:underline}
+.sym{cursor:pointer}.sym.on{background:var(--green);color:#fff;border-color:var(--green)}
+/* mobile */
+@media(max-width:760px){
+ #app{grid-template-columns:1fr;padding-bottom:70px}
+ aside{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);z-index:10;justify-content:space-around}
+ aside .logo,.spacer,#logout{display:none}
+ .nav{flex-direction:column;gap:2px;font-size:.68rem;padding:6px 8px}
+ main{padding:18px 14px}
+}
+</style>
+</head>
+<body>
+<button id="langBtn" class="chip" type="button">English</button>
+<div id="memWarn" class="hidden" style="position:fixed;top:0;left:0;right:0;z-index:25;background:#fff6e5;color:#5a3d00;padding:10px 100px 10px 14px;font-size:.8rem">This browser blocks saving. Your data will be lost when you close the page. Open this file in Chrome.</div>
+
+<!-- ============ LOGIN / REGISTER ============ -->
+<section id="auth">
+ <div class="auth-card">
+  <div class="logo"><b>Farmer</b><br><i>Care</i></div>
+  <p class="tag">Your Investment, Their Harvest</p>
+  <form id="authForm" autocomplete="on">
+   <div id="nameWrap"><label for="fullName">Full Name</label><input id="fullName" placeholder="Full Name"></div>
+   <label for="phone">Mobile Number</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" required>
+   
+   <label for="pass" id="passLbl">PIN (4 digits)</label><input id="pass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required>
+   <div id="confWrap"><label for="pass2">Confirm PIN</label><input id="pass2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+   <p class="err" id="authErr"></p>
+   <button class="btn" id="authBtn" type="submit">Login</button>
+  </form>
+  <p class="switch" id="authSwitch">Don't have an account? <a id="toggleAuth">Registration</a></p>
+  <p class="switch"><a id="forgot">Forgot PIN?</a></p>
+ </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+ <aside>
+  <div class="logo"><b>Farmer</b><i>Care</i></div>
+  <button class="nav on" data-p="home"><span class="ic">🏠</span>Home</button>
+  <button class="nav" data-p="crops"><span class="ic">🌾</span>Crops</button>
+  <button class="nav" data-p="farm"><span class="ic">📋</span>My Farm</button>
+  <button class="nav" data-p="scan"><span class="ic">📷</span>Scan</button>
+  <button class="nav" data-p="sms"><span class="ic">💬</span>Alerts</button>
+  <div class="spacer"></div>
+  <button class="nav" id="logout"><span class="ic">🚪</span>Logout</button>
+ </aside>
+
+ <main>
+  <!-- HOME -->
+  <section id="p-home" class="page">
+   <header class="top">
+    <div><p id="greet">Good Morning</p><h1 id="hello">Farmer</h1></div>
+    <div class="chip" id="loc">📍 Locating…</div>
+   </header>
+   <div class="grid g3">
+    <div class="card stat"><div class="e">🌡️</div><div class="v" id="wTemp">--</div><div class="l">Temperature</div></div>
+    <div class="card stat"><div class="e">💧</div><div class="v" id="wHum">--</div><div class="l">Humidity</div></div>
+    <div class="card stat"><div class="e">🌧️</div><div class="v" id="wRain">--</div><div class="l">Rain today</div></div>
+    <div class="card stat"><div class="e">💨</div><div class="v" id="wWind">--</div><div class="l">Wind</div></div>
+   </div>
+   <br>
+   <div id="autoAlert"></div>
+   <div class="grid g2">
+    <div class="card"><h2>My Fields</h2><div id="homeFields"></div></div>
+    <div class="card"><h2>Soil Health Score</h2>
+     <div class="bar"><div id="soilBar" style="width:0"></div></div>
+     <p id="soilTxt" class="empty">Add pH and moisture in My Farm to see your score.</p>
+    </div>
+   </div>
+   <br>
+   <div class="card"><h2>My Crops</h2><div id="homeCrops"></div></div>
+  </section>
+
+  <!-- CROPS -->
+  <section id="p-crops" class="page hidden">
+   <header class="top"><div><h1>Select Your Crop</h1><p>Tap crops to select. Select at least 1 crop.</p></div><button class="btn small" id="saveCrops">Save crops</button></header>
+   <input id="cropSearch" placeholder="🔍 Search crops" style="margin-bottom:14px">
+   <div class="crops" id="cropGrid"></div>
+  </section>
+
+  <!-- FARM DATA -->
+  <section id="p-farm" class="page hidden">
+   <header class="top"><div><h1>My Farm</h1><p>Farmer and field details are saved on this device.</p></div></header>
+   <div class="grid g2">
+    <div class="card">
+     <h2>Add a field</h2>
+     <form id="fieldForm">
+      <label>Field name</label><input id="fName" required placeholder="North plot">
+      <label>Crop</label><select id="fCrop"></select>
+      <label>Area (acres)</label><input id="fArea" type="number" step="0.1" min="0" required>
+      <label>Soil pH</label><input id="fPh" type="number" step="0.1" min="0" max="14" placeholder="6.8">
+      <label>Soil moisture (%)</label><input id="fMoist" type="number" min="0" max="100" placeholder="65">
+      <label>Sowing date</label><input id="fDate" type="date">
+      <button class="btn" type="submit">Save field</button>
+     </form>
+    </div>
+    <div class="card"><h2>Saved fields</h2><div class="list" id="fieldList"></div>
+     <div class="btns"><button class="btn alt small" id="exportBtn">Download data (JSON)</button></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SCAN -->
+  <section id="p-scan" class="page hidden">
+   <header class="top"><div><h1>Scan Crop</h1><p>Take a leaf or crop photo and keep it with your field records.</p></div></header>
+   <div class="grid g2">
+    <div>
+     <div class="cam">
+      <video id="video" playsinline muted class="hidden"></video>
+      <img id="shot" class="hidden" alt="Captured crop photo">
+      <div class="frame hidden" id="frame"></div>
+      <div class="ph" id="camPh">Camera is off.<br>Press “Start camera”.</div>
+     </div>
+     <canvas id="canvas" class="hidden"></canvas>
+     <div class="btns">
+      <button class="btn" id="startCam">Start camera</button>
+      <button class="btn alt hidden" id="flipCam">Flip</button>
+      <button class="btn hidden" id="snap">Capture</button>
+     </div>
+     <div class="btns">
+      <label class="btn alt" style="text-align:center;cursor:pointer;margin:0">Upload / use phone camera
+       <input type="file" id="fileIn" accept="image/*" capture="environment" class="hidden">
+      </label>
+     </div>
+     <p class="err" id="camErr"></p>
+    </div>
+    <div class="card">
+     <h2>Crop information</h2>
+     <label>Crop</label><select id="scanCrop"></select>
+     <div id="cropInfo" style="margin-top:10px"></div>
+     <h2 style="margin-top:16px">What do you see on the plant?</h2>
+     <div class="btns" id="symList" style="margin:0"></div>
+     <div id="symAdvice" style="margin-top:12px"></div>
+     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+     <div id="shotForm" class="hidden">
+      <h2>Save this photo</h2>
+      <label>Field</label><select id="shotField"></select>
+      <label>Note</label><textarea id="shotNote" rows="2" placeholder="Brown spots on leaves"></textarea>
+      <button class="btn" id="savePhoto">Save photo</button>
+     </div>
+     <h2 style="margin-top:14px">Saved photos</h2>
+     <div class="photos" id="photoList"></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SMS -->
+  <section id="p-sms" class="page hidden">
+   <header class="top"><div><h1>SMS Alerts</h1><p>Send a text to a farmer from your phone's SMS app.</p></div></header>
+   <div class="grid g2">
+    <div class="card">
+     <h2>Compose alert</h2>
+     <form id="smsForm">
+      <label>Alert type</label>
+      <select id="smsType">
+       <option value="Weather">Weather</option><option value="Irrigation">Irrigation</option>
+       <option value="Pest">Pest / disease</option><option value="Harvest">Harvest</option>
+      </select>
+      <label>Mobile number</label><input id="smsTo" type="tel" placeholder="+919876543210" required>
+      <label>Message</label><textarea id="smsMsg" rows="4" required placeholder="Heavy rain expected tomorrow. Delay irrigation."></textarea>
+      <button class="btn" type="submit">Send SMS</button>
+     </form>
+     <p class="err" id="smsInfo" style="color:var(--muted)">This opens your device's messaging app with the text ready to send. To send automatically from the website, connect an SMS service (see README).</p>
+    </div>
+    <div class="card"><h2>Alert history</h2><div class="list" id="smsList"></div></div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const mem = {};
+const load = (k, d) => { try { const raw = k in mem ? mem[k] : localStorage.getItem(k); return JSON.parse(raw) ?? d; } catch { return d; } };
+const save = (k, v) => { const s = JSON.stringify(v);
+  try { localStorage.setItem(k, s); delete mem[k]; }
+  catch (e) { if (e && e.name === "QuotaExceededError") return alert(t("Storage is full. Delete some photos.")); mem[k] = s; const w = $("#memWarn"); if (w) w.classList.remove("hidden"); } };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CROPS = [["Rice","🌾"],["Wheat","🌾"],["Maize","🌽"],["Jowar","🌾"],["Bajra","🌾"],["Sugarcane","🎋"],["Cotton","☁️"],["Groundnut","🥜"],["Mustard","🌼"],["Soya","🫘"],["Moong Dal","🫛"],["Turmeric","🟠"],["Chilli","🌶️"],["Tomato","🍅"],["Brinjal","🍆"],["Pumpkin","🎃"],["Cucumber","🥒"],["Coconut","🥥"],["Banana","🍌"],["Mango","🥭"],["Onion","🧅"],["Potato","🥔"]];
+const emoji = n => (CROPS.find(c => c[0] === n) || [0, "🌱"])[1];
+
+/* ---------- language (Telugu / English) ---------- */
+let lang = load("fc_lang", "te");
+const TE = {
+"Your Investment, Their Harvest":"మీ పెట్టుబడి, రైతు పంట","Full Name":"పూర్తి పేరు","Mobile Number":"మొబైల్ నంబర్","Mobile number":"మొబైల్ నంబర్",
+"PIN (4 digits)":"పిన్ (4 అంకెలు)","New PIN (4 digits)":"కొత్త పిన్ (4 అంకెలు)","Confirm PIN":"పిన్ మళ్లీ ఇవ్వండి","Login":"లాగిన్","Registration":"నమోదు","Reset PIN":"పిన్ మార్చండి","Forgot PIN?":"పిన్ మర్చిపోయారా?",
+"Don't have an account?":"ఖాతా లేదా?","Do you have an account?":"ఖాతా ఉందా?",
+"Enter a 10-digit mobile number.":"10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.","PIN must be 4 digits.":"పిన్ 4 అంకెలు ఉండాలి.","Wrong mobile number or PIN.":"మొబైల్ నంబర్ లేదా పిన్ తప్పు.","Enter your full name.":"మీ పూర్తి పేరు ఇవ్వండి.","PINs do not match.":"పిన్‌లు సరిపోలలేదు.",
+"This number is already registered. Login instead.":"ఈ నంబర్ ఇప్పటికే నమోదైంది. లాగిన్ అవ్వండి.","Name and mobile number do not match.":"పేరు, మొబైల్ నంబర్ సరిపోలలేదు.",
+"Home":"హోమ్","Crops":"పంటలు","My Farm":"నా పొలం","Scan":"స్కాన్","Alerts":"హెచ్చరికలు","Logout":"లాగ్అవుట్",
+"Too many wrong tries. Try again after 15 minutes.":"చాలాసార్లు తప్పు ఇచ్చారు. 15 నిమిషాల తర్వాత ప్రయత్నించండి.","Please login again.":"దయచేసి మళ్లీ లాగిన్ అవ్వండి.","Cannot reach the server. Check internet.":"సర్వర్ దొరకలేదు. ఇంటర్నెట్ చూడండి.","Good Morning":"శుభోదయం","Good Afternoon":"శుభ మధ్యాహ్నం","Good Evening":"శుభ సాయంత్రం",
+"Temperature":"ఉష్ణోగ్రత","Humidity":"గాలి తేమ","Rain today":"నేటి వర్షం","Wind":"గాలి","My Fields":"నా పొలాలు","Soil Health Score":"నేల ఆరోగ్య స్కోరు",
+"Add pH and moisture in My Farm to see your score.":"స్కోరు చూడటానికి 'నా పొలం'లో pH, తేమ నమోదు చేయండి.","No fields added yet.":"ఇంకా పొలాలు జోడించలేదు.","Add your first field":"మొదటి పొలం జోడించండి","My Crops":"నా పంటలు","No crops selected yet.":"ఇంకా పంటలు ఎంచుకోలేదు.",
+"📍 Locating…":"📍 స్థానం వెతుకుతోంది…","📍 Your location":"📍 మీ ప్రదేశం","📍 Nellore":"📍 నెల్లూరు","📍 Weather unavailable (check internet)":"📍 వాతావరణం రాలేదు (ఇంటర్నెట్ చూడండి)",
+"Heavy rain today. Delay irrigation and spraying.":"ఈరోజు భారీ వర్షం. నీరు పెట్టడం, మందు పిచికారీ వాయిదా వేయండి.","Very hot today. Irrigate early morning or evening.":"ఈరోజు చాలా వేడి. ఉదయం లేదా సాయంత్రం నీరు పెట్టండి.",
+"Strong wind today. Avoid spraying pesticides.":"ఈరోజు గాలి ఎక్కువ. పురుగుమందులు పిచికారీ చేయకండి.","Weather looks normal today.":"ఈరోజు వాతావరణం సాధారణంగా ఉంది.","Send as SMS":"SMS గా పంపండి",
+"Select Your Crop":"మీ పంటను ఎంచుకోండి","Tap crops to select. Select at least 1 crop.":"పంటలపై నొక్కి ఎంచుకోండి. కనీసం 1 పంట ఎంచుకోండి.","Save crops":"పంటలు సేవ్ చేయండి","🔍 Search crops":"🔍 పంటలు వెతకండి",
+"Crops saved ✓":"పంటలు సేవ్ అయ్యాయి ✓","Select at least 1 crop.":"కనీసం 1 పంట ఎంచుకోండి.","Storage is full. Delete some photos.":"స్థలం నిండింది. కొన్ని ఫోటోలు తొలగించండి.",
+"Farmer and field details are saved on this device.":"రైతు, పొలం వివరాలు ఈ ఫోన్‌లోనే సేవ్ అవుతాయి.","Add a field":"పొలం జోడించండి","Field name":"పొలం పేరు","Crop":"పంట","Area (acres)":"విస్తీర్ణం (ఎకరాలు)","Soil pH":"నేల pH",
+"Soil moisture (%)":"నేల తేమ (%)","Sowing date":"విత్తిన తేదీ","Save field":"పొలం సేవ్ చేయండి","Saved fields":"సేవ్ చేసిన పొలాలు","Download data (JSON)":"డేటా డౌన్‌లోడ్ (JSON)","acres":"ఎకరాలు","Moisture":"తేమ","moisture":"తేమ","Overall Health":"మొత్తం ఆరోగ్యం","No field":"పొలం లేదు",
+"Scan Crop":"పంటను స్కాన్ చేయండి","Take a leaf or crop photo and keep it with your field records.":"ఆకు లేదా పంట ఫోటో తీసి మీ పొలం రికార్డులతో భద్రపరచండి.","Camera is off.":"కెమెరా ఆఫ్‌లో ఉంది.","Press “Start camera”.":"“కెమెరా ప్రారంభించండి” నొక్కండి.",
+"Start camera":"కెమెరా ప్రారంభించండి","Stop camera":"కెమెరా ఆపండి","Flip":"తిప్పండి","Capture":"ఫోటో తీయండి","Upload / use phone camera":"అప్‌లోడ్ / ఫోన్ కెమెరా వాడండి","Save this photo":"ఈ ఫోటో సేవ్ చేయండి","Field":"పొలం","Note":"గమనిక","Save photo":"ఫోటో సేవ్ చేయండి","Saved photos":"సేవ్ చేసిన ఫోటోలు","No photos yet.":"ఇంకా ఫోటోలు లేవు.",
+"This browser blocks saving. Your data will be lost when you close the page. Open this file in Chrome.":"ఈ బ్రౌజర్ సేవ్ చేయనివ్వదు. పేజీ మూసేస్తే డేటా పోతుంది. ఈ ఫైల్‌ను Chrome లో తెరవండి.",
+"Camera permission denied. Allow camera in the browser address bar.":"కెమెరా అనుమతి ఇవ్వలేదు. బ్రౌజర్ అడ్రస్ బార్‌లో కెమెరాను అనుమతించండి.",
+"Crop information":"పంట సమాచారం","Best season":"అనువైన కాలం","Water need":"నీటి అవసరం","Soil":"నేల","Time to harvest":"కోతకు సమయం","days":"రోజులు","Perennial tree (many years)":"బహువార్షిక చెట్టు (ఎన్నో ఏళ్లు)","Expected harvest":"అంచనా కోత తేదీ","What do you see on the plant?":"మొక్కపై మీకు ఏం కనిపిస్తోంది?",
+"Kharif (Jun–Oct)":"ఖరీఫ్ (జూన్–అక్టోబర్)","Rabi (Nov–Mar)":"రబీ (నవంబర్–మార్చి)","Summer (Mar–Jun)":"వేసవి (మార్చి–జూన్)","All year":"ఏడాది పొడవునా","Low":"తక్కువ","Medium":"మధ్యస్థం","High":"ఎక్కువ",
+"Loamy":"లోమీ నేల","Clay":"బంకమట్టి","Sandy loam":"ఇసుక లోమీ నేల","Black soil":"నల్లరేగడి","Red soil":"ఎర్ర నేల",
+"Yellow leaves":"ఆకులు పసుపు రంగు","Possible cause: lack of nitrogen, too much water, or early pest/virus.":"కారణం కావచ్చు: నత్రజని లోపం, ఎక్కువ నీరు, లేదా పురుగు/వైరస్ ఆరంభం.","Check water drainage, add compost, and look under the leaves for insects.":"నీరు నిలవకుండా చూడండి, కంపోస్టు వేయండి, ఆకుల కింద పురుగులు ఉన్నాయేమో చూడండి.",
+"Brown or black spots":"గోధుమ లేదా నల్ల మచ్చలు","Possible cause: fungal or bacterial leaf spot / blight.":"కారణం కావచ్చు: శిలీంధ్రం లేదా బ్యాక్టీరియా వల్ల ఆకు మచ్చ / తెగులు.","Remove badly affected leaves, keep the field clean, avoid wetting the leaves, and ask an officer for the right fungicide.":"ఎక్కువ దెబ్బతిన్న ఆకులు తీసేయండి, పొలం శుభ్రంగా ఉంచండి, ఆకులు తడపకండి, సరైన శిలీంధ్ర నాశిని కోసం అధికారిని అడగండి.",
+"Holes in leaves":"ఆకులకు రంధ్రాలు","Possible cause: caterpillars or beetles eating the leaves.":"కారణం కావచ్చు: గొంగళి పురుగులు లేదా ఇతర పురుగులు ఆకులు తినడం.","Pick pests by hand in the evening and spray neem oil (about 5 ml per litre of water).":"సాయంత్రం పురుగులను చేతితో ఏరివేయండి, వేప నూనె (లీటరు నీటికి సుమారు 5 మి.లీ.) పిచికారీ చేయండి.",
+"Wilting plants":"మొక్కలు వాడిపోవడం","Possible cause: root rot, wilt disease, or lack of water.":"కారణం కావచ్చు: వేరు కుళ్లు, వడలు తెగులు, లేదా నీటి కొరత.","Check soil moisture. If soil is wet, stop watering and improve drainage. Remove and destroy diseased plants.":"నేల తేమ చూడండి. నేల తడిగా ఉంటే నీరు ఆపి, నీరు పోయే ఏర్పాటు చేయండి. తెగులు సోకిన మొక్కలను తీసి నాశనం చేయండి.",
+"White powder or mold":"తెల్లటి పొడి / బూజు","Possible cause: powdery or downy mildew in humid weather.":"కారణం కావచ్చు: తేమ వాతావరణంలో బూజు తెగులు.","Give plants more air space, avoid evening watering, and ask an officer about sulphur-based fungicide.":"మొక్కల మధ్య గాలి ఆడేలా చూడండి, సాయంత్రం నీరు పెట్టకండి, గంధకం ఆధారిత మందు గురించి అధికారిని అడగండి.",
+"Curled or small leaves":"ముడుచుకున్న / చిన్న ఆకులు","Possible cause: sucking pests (aphids, whitefly, mites) or leaf-curl virus.":"కారణం కావచ్చు: రసం పీల్చే పురుగులు (పేనుబంక, తెల్లదోమ, నల్లి) లేదా ఆకు ముడత వైరస్.","Look under the leaves, spray neem oil, use yellow sticky traps, and remove badly infected plants.":"ఆకుల కింద చూడండి, వేప నూనె పిచికారీ చేయండి, పసుపు జిగురు అట్టలు వాడండి, ఎక్కువగా సోకిన మొక్కలను తీసేయండి.",
+"NOTE":"ఇది లక్షణాల ఆధారిత మార్గదర్శి, ఫోటో ద్వారా ఆటోమేటిక్ నిర్ధారణ కాదు. సరైన మందు, మోతాదు కోసం మీ రైతు భరోసా కేంద్రం / వ్యవసాయ అధికారిని అడగండి లేదా కిసాన్ కాల్ సెంటర్ 1800-180-1551 (ఉచితం) కు కాల్ చేయండి.",
+"SMS Alerts":"SMS హెచ్చరికలు","Send a text to a farmer from your phone's SMS app.":"మీ ఫోన్ SMS యాప్ ద్వారా రైతుకు సందేశం పంపండి.","Compose alert":"హెచ్చరిక రాయండి","Alert type":"హెచ్చరిక రకం","Weather":"వాతావరణం","Irrigation":"నీటి తడి","Pest / disease":"పురుగు / తెగులు","Harvest":"కోత","Message":"సందేశం","Send SMS":"SMS పంపండి","Alert history":"హెచ్చరికల చరిత్ర","No alerts sent yet.":"ఇంకా హెచ్చరికలు పంపలేదు.",
+"Weather alert: ":"వాతావరణ హెచ్చరిక: ","Irrigation reminder: water your field today. ":"నీటి తడి గుర్తు: ఈరోజు మీ పొలానికి నీరు పెట్టండి. ","Pest alert: check leaves for spots or insects. ":"పురుగు హెచ్చరిక: ఆకులపై మచ్చలు లేదా పురుగులు ఉన్నాయేమో చూడండి. ","Harvest reminder: your crop is nearly ready. ":"కోత గుర్తు: మీ పంట కోతకు దాదాపు సిద్ధంగా ఉంది. "
+};
+const t = s => lang === "te" && TE[s] ? TE[s] : s;
+const INFO = {Rice:["వరి","K","H","C",120],Wheat:["గోధుమ","R","M","L",120],Maize:["మొక్కజొన్న","K","M","L",100],Jowar:["జొన్న","K","L","B",110],Bajra:["సజ్జ","K","L","S",85],Sugarcane:["చెరకు","Y","H","L",365],Cotton:["పత్తి","K","M","B",160],Groundnut:["వేరుశనగ","K","M","S",110],Mustard:["ఆవాలు","R","L","L",110],Soya:["సోయాబీన్","K","M","B",100],"Moong Dal":["పెసర","K","L","L",65],Turmeric:["పసుపు","K","H","L",270],Chilli:["మిరప","K","M","R",150],Tomato:["టమాటా","Y","M","R",90],Brinjal:["వంకాయ","Y","M","L",120],Pumpkin:["గుమ్మడి","Z","M","S",110],Cucumber:["దోసకాయ","Z","M","S",60],Coconut:["కొబ్బరి","Y","M","S",0],Banana:["అరటి","Y","H","L",365],Mango:["మామిడి","Y","L","R",0],Onion:["ఉల్లి","R","M","L",120],Potato:["బంగాళదుంప","R","M","S",90]};
+const SEAS = {K:"Kharif (Jun–Oct)",R:"Rabi (Nov–Mar)",Z:"Summer (Mar–Jun)",Y:"All year"}, WAT = {L:"Low",M:"Medium",H:"High"}, SOIL = {L:"Loamy",C:"Clay",S:"Sandy loam",B:"Black soil",R:"Red soil"};
+const cn = n => lang === "te" && INFO[n] ? INFO[n][0] : n;
+const SYM = [["🟡","Yellow leaves","Possible cause: lack of nitrogen, too much water, or early pest/virus.","Check water drainage, add compost, and look under the leaves for insects."],
+["🟤","Brown or black spots","Possible cause: fungal or bacterial leaf spot / blight.","Remove badly affected leaves, keep the field clean, avoid wetting the leaves, and ask an officer for the right fungicide."],
+["🐛","Holes in leaves","Possible cause: caterpillars or beetles eating the leaves.","Pick pests by hand in the evening and spray neem oil (about 5 ml per litre of water)."],
+["🥀","Wilting plants","Possible cause: root rot, wilt disease, or lack of water.","Check soil moisture. If soil is wet, stop watering and improve drainage. Remove and destroy diseased plants."],
+["⚪","White powder or mold","Possible cause: powdery or downy mildew in humid weather.","Give plants more air space, avoid evening watering, and ask an officer about sulphur-based fungicide."],
+["🌀","Curled or small leaves","Possible cause: sucking pests (aphids, whitefly, mites) or leaf-curl virus.","Look under the leaves, spray neem oil, use yellow sticky traps, and remove badly infected plants."]];
+const NOTE = "This is a symptom guide, not an automatic photo diagnosis. For the exact medicine and dose, ask your Rythu Bharosa Kendra / agriculture officer or call Kisan Call Centre 1800-180-1551 (free).";
+TE[NOTE] = TE.NOTE;
+let symSel = -1;
+const orig = new WeakMap();
+function applyLang() {
+  document.documentElement.lang = lang;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while (n = w.nextNode()) {
+    if (!orig.has(n)) { const k = n.nodeValue.trim(); if (!TE[k]) continue; orig.set(n, k); }
+    const k = orig.get(n); if (k) n.nodeValue = n.nodeValue.replace(/\S[\s\S]*\S|\S/, () => t(k));
+  }
+  $$("[placeholder]").forEach(e => { e.dataset.ph = e.dataset.ph || e.placeholder; e.placeholder = t(e.dataset.ph); });
+  $("#langBtn").firstChild.nodeValue = lang === "te" ? "🌐 English" : "🌐 తెలుగు";
+}
+new MutationObserver(applyLang).observe(document.body, { childList: true, subtree: true });
+$("#langBtn").onclick = () => { lang = lang === "te" ? "en" : "te"; save("fc_lang", lang); if (D) renderAll(); setMode(mode); applyLang(); };
+
+function renderScanInfo() {
+  const n = $("#scanCrop").value, i = INFO[n]; if (!i) return;
+  const f = D.fields.find(f => f.crop === n && f.date);
+  let h = `<div class="row"><div><b>${emoji(n)} ${esc(cn(n))}</b><small>${t("Best season")}: ${t(SEAS[i[1]])}</small><small>${t("Water need")}: ${t(WAT[i[2]])}</small><small>${t("Soil")}: ${t(SOIL[i[3]])}</small><small>${t("Time to harvest")}: ${i[4] ? "~" + i[4] + " " + t("days") : t("Perennial tree (many years)")}</small></div></div>`;
+  if (f && i[4]) { const d = new Date(f.date); d.setDate(d.getDate() + i[4]); h += `<div class="alert ok" style="margin-top:8px">${t("Expected harvest")} (${esc(f.name)}): <b>${d.toLocaleDateString()}</b></div>`; }
+  $("#cropInfo").innerHTML = h;
+}
+function renderScan() {
+  const sel = $("#scanCrop"), cur = sel.value, list = D.crops.length ? D.crops : CROPS.map(c => c[0]);
+  sel.innerHTML = list.map(c => `<option value="${c}">${esc(cn(c))}</option>`).join(""); if (list.includes(cur)) sel.value = cur;
+  renderScanInfo();
+  $("#symList").innerHTML = SYM.map((s, i) => `<button type="button" class="chip sym ${symSel === i ? "on" : ""}" data-s="${i}">${s[0]} ${t(s[1])}</button>`).join("");
+  $$(".sym").forEach(b => b.onclick = () => { symSel = symSel === +b.dataset.s ? -1 : +b.dataset.s; renderScan(); });
+  const s = SYM[symSel];
+  $("#symAdvice").innerHTML = (s ? `<div class="alert"><b>${t(s[2])}</b><br>${t(s[3])}</div>` : "") + `<p class="empty" style="font-size:.78rem;padding:8px 0">${t(NOTE)}</p>`;
+}
+$("#scanCrop").onchange = renderScanInfo;
+
+/* ---------- auth (mobile number + 4-digit PIN) ---------- */
+let mode = "login";
+function setMode(m) {
+  mode = m;
+  ["nameWrap", "confWrap"].forEach(id => $("#" + id).classList.toggle("hidden", m === "login"));
+  $("#forgot").parentElement.classList.toggle("hidden", m !== "login");
+  $("#passLbl").textContent = m === "reset" ? "New PIN (4 digits)" : "PIN (4 digits)";
+  $("#authBtn").textContent = m === "reg" ? "Registration" : m === "reset" ? "Reset PIN" : "Login";
+  $("#authSwitch").innerHTML = m === "login" ? 'Don\'t have an account? <a id="toggleAuth">Registration</a>' : 'Do you have an account? <a id="toggleAuth">Login</a>';
+  $("#toggleAuth").onclick = () => setMode(m === "login" ? "reg" : "login");
+  $("#authErr").textContent = "";
+}
+$("#forgot").onclick = () => setMode("reset");
+$("#authForm").onsubmit = async e => {
+  e.preventDefault();
+  const err = m => { $("#authErr").textContent = m; };
+  const users = load("fc_users", []), phone = $("#phone").value.trim(), pass = $("#pass").value, name = $("#fullName").value.trim();
+  if (!/^\d{10}$/.test(phone)) return err("Enter a 10-digit mobile number.");
+  if (!/^\d{4}$/.test(pass)) return err("PIN must be 4 digits.");
+  if (await apiReady) {
+    if (mode !== "login") { if (!name) return err("Enter your full name."); if (pass !== $("#pass2").value) return err("PINs do not match."); }
+    return serverAuth(phone, pass, name);
+  }
+  const u = users.find(x => x.phone === phone);
+  if (mode === "login") { if (!u || u.pass !== pass) return err("Wrong mobile number or PIN."); }
+  else {
+    if (!name) return err("Enter your full name.");
+    if (pass !== $("#pass2").value) return err("PINs do not match.");
+    if (mode === "reg") { if (u) return err("This number is already registered. Login instead."); users.push({ phone, pass, name }); }
+    else { if (!u || u.name.toLowerCase() !== name.toLowerCase()) return err("Name and mobile number do not match."); u.pass = pass; }
+    save("fc_users", users);
+  }
+  save("fc_session", phone); enter();
+};
+/* ---------- server sync (active only when server.js is running) ---------- */
+const apiReady = location.protocol.startsWith("http") ? fetch("/api/ping").then(r => r.json()).then(j => j.app === "farmercare").catch(() => false) : Promise.resolve(false);
+const hdr = () => ({ "Content-Type": "application/json", Authorization: "Bearer " + load("fc_token", "") });
+let pushT;
+function push() { apiReady.then(ok => { if (!ok) return; clearTimeout(pushT); pushT = setTimeout(() => fetch("/api/data", { method: "PUT", headers: hdr(), body: JSON.stringify(D) }).catch(() => {}), 700); }); }
+async function pull() {
+  if (!(await apiReady)) return;
+  try { const r = await fetch("/api/data", { headers: hdr() }); if (r.status === 401) return; const j = await r.json(); if (j.data) { D = j.data; save(key(), D); renderAll(); } else push(); } catch {}
+}
+async function serverAuth(phone, pin, name) {
+  const ep = { login: "login", reg: "register", reset: "reset" }[mode];
+  try {
+    const r = await fetch("/api/" + ep, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, pin, name }) });
+    const j = await r.json();
+    if (!r.ok) { $("#authErr").textContent = j.error; return; }
+    const users = load("fc_users", []).filter(u => u.phone !== phone); users.push({ phone, name: j.name, pass: "" }); save("fc_users", users);
+    save("fc_token", j.token); save("fc_session", phone); if (j.data) save("fc_data_" + phone, j.data);
+    enter();
+  } catch { $("#authErr").textContent = "Cannot reach the server. Check internet."; }
+}
+$("#logout").onclick = () => { save("fc_session", ""); save("fc_token", ""); stopCam(); location.reload(); };
+
+/* ---------- per-user data ---------- */
+let me, D;
+const key = () => "fc_data_" + me.phone;
+const persist = () => { save(key(), D); push(); };
+
+function enter() {
+  me = load("fc_users", []).find(u => u.phone === load("fc_session", ""));
+  if (!me) return;
+  D = load(key(), { crops: [], fields: [], photos: [], sms: [] });
+  $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
+  const h = new Date().getHours();
+  $("#greet").textContent = h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening";
+  $("#hello").textContent = me.name;
+  renderAll(); getWeather(); pull();
+}
+
+/* ---------- navigation ---------- */
+$$(".nav[data-p]").forEach(b => b.onclick = () => {
+  $$(".nav").forEach(n => n.classList.remove("on")); b.classList.add("on");
+  $$(".page").forEach(p => p.classList.add("hidden")); $("#p-" + b.dataset.p).classList.remove("hidden");
+  if (b.dataset.p !== "scan") stopCam();
+});
+
+/* ---------- render ---------- */
+function renderAll() { renderCrops(); renderFields(); renderHome(); renderPhotos(); renderSms(); renderScan(); }
+
+function renderCrops() {
+  const q = $("#cropSearch").value.toLowerCase();
+  $("#cropGrid").innerHTML = CROPS.filter(c => (c[0] + INFO[c[0]][0]).toLowerCase().includes(q)).map(c =>
+    `<div class="crop ${D.crops.includes(c[0]) ? "sel" : ""}" data-c="${c[0]}"><span>${c[1]}</span>${esc(cn(c[0]))}</div>`).join("");
+  $$(".crop").forEach(el => el.onclick = () => {
+    const n = el.dataset.c; D.crops = D.crops.includes(n) ? D.crops.filter(x => x !== n) : [...D.crops, n]; renderCrops();
+  });
+  $("#fCrop").innerHTML = (D.crops.length ? D.crops : CROPS.map(c => c[0])).map(c => `<option value="${c}">${esc(cn(c))}</option>`).join("");
+}
+$("#cropSearch").oninput = renderCrops;
+$("#saveCrops").onclick = () => {
+  if (D.crops.length < 1) return alert(t("Select at least 1 crop."));
+  persist(); renderAll(); alert(t("Crops saved ✓"));
+};
+
+$("#fieldForm").onsubmit = e => {
+  e.preventDefault();
+  D.fields.push({ id: Date.now(), name: $("#fName").value, crop: $("#fCrop").value, area: $("#fArea").value,
+    ph: $("#fPh").value, moist: $("#fMoist").value, date: $("#fDate").value });
+  persist(); e.target.reset(); renderAll();
+};
+function renderFields() {
+  $("#fieldList").innerHTML = D.fields.length ? D.fields.map(f => `<div class="row"><div><b>${emoji(f.crop)} ${esc(f.name)}</b>
+    <small>${esc(cn(f.crop))} · ${esc(f.area)} ${t("acres")}${f.ph ? " · pH " + esc(f.ph) : ""}${f.moist ? " · " + esc(f.moist) + "% " + t("moisture") : ""}</small></div>
+    <button class="x" data-del="${f.id}" aria-label="Delete field">✕</button></div>`).join("") : '<p class="empty">No fields added yet.</p>';
+  $$("[data-del]").forEach(b => b.onclick = () => { D.fields = D.fields.filter(f => f.id != b.dataset.del); persist(); renderAll(); });
+  const opts = D.fields.length ? D.fields.map(f => `<option>${esc(f.name)}</option>`).join("") : "<option>No field</option>";
+  $("#shotField").innerHTML = opts;
+}
+$("#exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify({ farmer: { name: me.name, phone: me.phone }, crops: D.crops, fields: D.fields }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farmer-data.json"; a.click();
+};
+
+function renderHome() {
+  $("#homeFields").innerHTML = D.fields.length ? D.fields.map(f => `<div class="row" style="margin-bottom:8px"><b>${emoji(f.crop)} ${esc(f.name)}</b><small>${esc(f.area)} ${t("acres")}</small></div>`).join("")
+    : '<p class="empty">No fields added yet.</p><button class="btn small" style="display:block;margin:auto" onclick="document.querySelector(\'[data-p=farm]\').click()">Add your first field</button>';
+  $("#homeCrops").innerHTML = D.crops.length ? `<div class="btns" style="margin:0">${D.crops.map(c => `<span class="chip">${emoji(c)} ${esc(cn(c))}</span>`).join("")}</div>` : '<p class="empty">No crops selected yet.</p>';
+  const ph = D.fields.filter(f => f.ph), mo = D.fields.filter(f => f.moist);
+  if (ph.length || mo.length) {
+    const avgPh = ph.reduce((s, f) => s + +f.ph, 0) / (ph.length || 1), avgMo = mo.reduce((s, f) => s + +f.moist, 0) / (mo.length || 1);
+    const phScore = ph.length ? Math.max(0, 100 - Math.abs(avgPh - 6.8) * 30) : 80, moScore = mo.length ? Math.max(0, 100 - Math.abs(avgMo - 60) * 1.5) : 80;
+    const sc = Math.round((phScore + moScore) / 2);
+    $("#soilBar").style.width = sc + "%"; $("#soilTxt").className = ""; $("#soilTxt").style.textAlign = "center";
+    $("#soilTxt").innerHTML = `<b>${sc}% ${t("Overall Health")}</b><br><small style="color:var(--muted)">pH ${ph.length ? avgPh.toFixed(1) : "–"} · ${t("Moisture")} ${mo.length ? Math.round(avgMo) + "%" : "–"}</small>`;
+  }
+}
+
+/* ---------- weather (Open-Meteo, no API key) ---------- */
+let wx = null;
+function getWeather() {
+  const go = (lat, lon, label) => fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=precipitation_sum&timezone=auto`)
+    .then(r => r.json()).then(j => {
+      wx = { t: j.current.temperature_2m, h: j.current.relative_humidity_2m, w: j.current.wind_speed_10m, r: j.daily.precipitation_sum[0] };
+      $("#wTemp").textContent = Math.round(wx.t) + "°C"; $("#wHum").textContent = wx.h + "%";
+      $("#wRain").textContent = wx.r + " mm"; $("#wWind").textContent = Math.round(wx.w) + " km/h"; $("#loc").textContent = "📍 " + label;
+      let msg = "", cls = "ok";
+      if (wx.r >= 10) { msg = "Heavy rain today. Delay irrigation and spraying."; cls = "bad"; }
+      else if (wx.t >= 38) { msg = "Very hot today. Irrigate early morning or evening."; cls = "bad"; }
+      else if (wx.w >= 30) { msg = "Strong wind today. Avoid spraying pesticides."; }
+      else msg = "Weather looks normal today.";
+      $("#autoAlert").innerHTML = `<div class="alert ${cls}">${msg} <a href="#" id="sendThis" style="color:inherit;font-weight:600">Send as SMS</a></div><br>`;
+      $("#sendThis").onclick = e => { e.preventDefault(); $("[data-p=sms]").click(); $("#smsMsg").value = "FarmerCare: " + t(msg); $("#smsType").value = "Weather"; };
+    }).catch(() => $("#loc").textContent = "📍 Weather unavailable (check internet)");
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude, "Your location"), () => go(14.44, 79.99, "Nellore"), { timeout: 8000 });
+  else go(14.44, 79.99, "Nellore");
+}
+
+/* ---------- camera ---------- */
+let stream = null, facing = "environment", pending = null;
+async function startCam() {
+  $("#camErr").textContent = "";
+  if (!navigator.mediaDevices?.getUserMedia) return $("#camErr").textContent = "Camera needs https or localhost. Use the Upload button instead.";
+  try {
+    stopCam();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+    const v = $("#video"); v.srcObject = stream; await v.play();
+    v.classList.remove("hidden"); $("#frame").classList.remove("hidden"); $("#camPh").classList.add("hidden"); $("#shot").classList.add("hidden");
+    $("#snap").classList.remove("hidden"); $("#flipCam").classList.remove("hidden"); $("#startCam").textContent = "Stop camera";
+  } catch (e) {
+    $("#camErr").textContent = e.name === "NotAllowedError" ? "Camera permission denied. Allow camera in the browser address bar." : "Camera error: " + e.message;
+  }
+}
+function stopCam() {
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  $("#video").classList.add("hidden"); $("#frame").classList.add("hidden"); $("#snap").classList.add("hidden"); $("#flipCam").classList.add("hidden");
+  $("#startCam").textContent = "Start camera"; if (!pending) $("#camPh").classList.remove("hidden");
+}
+$("#startCam").onclick = () => stream ? stopCam() : startCam();
+$("#flipCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; startCam(); };
+function usePhoto(dataUrl) {
+  pending = dataUrl; setTimeout(() => $("#cropInfo").scrollIntoView({ behavior: "smooth", block: "start" }), 300); $("#shot").src = dataUrl; $("#shot").classList.remove("hidden"); $("#camPh").classList.add("hidden"); $("#shotForm").classList.remove("hidden");
+}
+function shrink(src, cb) {            // resize to keep localStorage small
+  const img = new Image(); img.onload = () => {
+    const s = Math.min(1, 800 / Math.max(img.width, img.height)), c = $("#canvas");
+    c.width = img.width * s; c.height = img.height * s; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL("image/jpeg", .7));
+  }; img.src = src;
+}
+$("#snap").onclick = () => {
+  const v = $("#video"), c = $("#canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0); shrink(c.toDataURL("image/jpeg"), usePhoto); stopCam();
+};
+$("#fileIn").onchange = e => {
+  const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { stopCam(); shrink(r.result, usePhoto); }; r.readAsDataURL(f);
+};
+$("#savePhoto").onclick = () => {
+  if (!pending) return;
+  D.photos.unshift({ id: Date.now(), img: pending, field: $("#shotField").value, note: $("#shotNote").value, at: new Date().toLocaleString() });
+  persist(); pending = null; $("#shotNote").value = ""; $("#shotForm").classList.add("hidden"); $("#shot").classList.add("hidden"); $("#camPh").classList.remove("hidden"); renderPhotos();
+};
+function renderPhotos() {
+  $("#photoList").innerHTML = D.photos.length ? D.photos.map(p => `<figure><img src="${p.img}" alt="Crop photo"><button class="x" data-ph="${p.id}" aria-label="Delete photo">✕</button>
+    <figcaption>${esc(p.field)}<br>${esc(p.at)}${p.note ? "<br>" + esc(p.note) : ""}</figcaption></figure>`).join("") : '<p class="empty" style="grid-column:1/-1">No photos yet.</p>';
+  $$("[data-ph]").forEach(b => b.onclick = () => { D.photos = D.photos.filter(p => p.id != b.dataset.ph); persist(); renderPhotos(); });
+}
+
+/* ---------- SMS ---------- */
+$("#smsType").onchange = () => {
+  const T = { Weather: "Weather alert: ", Irrigation: "Irrigation reminder: water your field today. ", Pest: "Pest alert: check leaves for spots or insects. ", Harvest: "Harvest reminder: your crop is nearly ready. " };
+  $("#smsMsg").value = t(T[$("#smsType").value]);
+};
+$("#smsForm").onsubmit = e => {
+  e.preventDefault();
+  const to = $("#smsTo").value.replace(/\s/g, ""), msg = $("#smsMsg").value;
+  D.sms.unshift({ id: Date.now(), to, msg, type: $("#smsType").value, at: new Date().toLocaleString() }); persist(); renderSms();
+  location.href = `sms:${to}?body=${encodeURIComponent(msg)}`;
+};
+function renderSms() {
+  $("#smsList").innerHTML = D.sms.length ? D.sms.map(s => `<div class="row"><div><b>${esc(t(s.type))} → ${esc(s.to)}</b><small>${esc(s.msg)}</small><small>${esc(s.at)}</small></div>
+    <button class="x" data-sms="${s.id}" aria-label="Delete alert">✕</button></div>`).join("") : '<p class="empty">No alerts sent yet.</p>';
+  $$("[data-sms]").forEach(b => b.onclick = () => { D.sms = D.sms.filter(s => s.id != b.dataset.sms); persist(); renderSms(); });
+}
+
+/* ---------- start ---------- */
+setMode("login"); applyLang();
+if (load("fc_session", "")) enter();
+</script>
+</body>
+</html>
